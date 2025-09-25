@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your To Do - Redux</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .app-container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .app-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .add-todo-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-todo-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .add-todo-input:focus {
+            border-color: #333;
+        }
+
+        .add-todo-button {
+            width: 50px;
+            height: 50px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .add-todo-button:hover {
+            background: #555;
+        }
+
+        .todo-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .todo-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .todo-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #333;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            padding: 4px 0;
+        }
+
+        .todo-text:hover {
+            color: #555;
+        }
+
+        .delete-button {
+            width: 30px;
+            height: 30px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            color: #999;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .delete-button:hover {
+            background: #ff4444;
+            color: white;
+        }
+
+        .todo-summary {
+            text-align: center;
+            padding: 15px 0;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .todo-summary p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .todo-summary strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .quote {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .quote p {
+            margin: 0;
+            color: #999;
+            font-size: 14px;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .delete-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .delete-confirm-modal {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .delete-confirm-modal h3 {
+            margin: 0 0 15px 0;
+            color: #dc3545;
+        }
+
+        .delete-confirm-modal p {
+            margin: 0 0 20px 0;
+            color: #666;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .confirm-delete-button,
+        .cancel-delete-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .confirm-delete-button {
+            background: #dc3545;
+            color: white;
+        }
+
+        .confirm-delete-button:hover {
+            background: #c82333;
+        }
+
+        .cancel-delete-button {
+            background: #6c757d;
+            color: white;
+        }
+
+        .cancel-delete-button:hover {
+            background: #545b62;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>Your To Do</h1>
+        </header>
+        
+        <main>
+            <form class="add-todo-form" onsubmit="addTodo(event)">
+                <input
+                    type="text"
+                    id="todoInput"
+                    placeholder="Add new task"
+                    class="add-todo-input"
+                    required
+                />
+                <button type="submit" class="add-todo-button">+</button>
+            </form>
+            
+            <div id="todoList" class="todo-list">
+                <div class="empty-state">
+                    <p>Chưa có công việc nào. Hãy thêm công việc mới!</p>
+                </div>
+            </div>
+            
+            <div id="todoSummary" class="todo-summary hidden">
+                <p>Your remaining todos: <strong id="remainingCount">0</strong></p>
+            </div>
+            
+            <div class="quote">
+                <p>"Doing what you love is the cornerstone of having abundance in your life." - Wayne Dyer</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Simple state management
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let nextId = parseInt(localStorage.getItem('nextId')) || 1;
+
+        // Render todos
+        function renderTodos() {
+            const todoList = document.getElementById('todoList');
+            const todoSummary = document.getElementById('todoSummary');
+            const remainingCount = document.getElementById('remainingCount');
+            
+            const activeTodos = todos.filter(todo => todo.status === 'active');
+            
+            if (todos.length === 0) {
+                todoList.innerHTML = '<div class="empty-state"><p>Chưa có công việc nào. Hãy thêm công việc mới!</p></div>';
+                todoSummary.classList.add('hidden');
+            } else {
+                todoList.innerHTML = todos.map(todo => `
+                    <div class="todo-item ${todo.status === 'completed' ? 'completed' : ''}">
+                        <div class="todo-content">
+                            <input
+                                type="checkbox"
+                                ${todo.status === 'completed' ? 'checked' : ''}
+                                onchange="toggleTodo(${todo.id})"
+                                class="todo-checkbox"
+                            />
+                            <span class="todo-text" ondblclick="editTodo(${todo.id})">${todo.title}</span>
+                            <button onclick="showDeleteConfirm(${todo.id})" class="delete-button">×</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                remainingCount.textContent = activeTodos.length;
+                todoSummary.classList.remove('hidden');
+            }
+        }
+
+        // Add new todo
+        function addTodo(event) {
+            event.preventDefault();
+            const input = document.getElementById('todoInput');
+            const title = input.value.trim();
+            
+            if (title) {
+                todos.push({
+                    id: nextId++,
+                    title: title,
+                    status: 'active',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                });
+                
+                localStorage.setItem('todos', JSON.stringify(todos));
+                localStorage.setItem('nextId', nextId.toString());
+                input.value = '';
+                renderTodos();
+            }
+        }
+
+        // Toggle todo status
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.status = todo.status === 'active' ? 'completed' : 'active';
+                todo.updatedAt = new Date().toISOString();
+                localStorage.setItem('todos', JSON.stringify(todos));
+                renderTodos();
+            }
+        }
+
+        // Edit todo (double click)
+        function editTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                const newTitle = prompt('Sửa công việc:', todo.title);
+                if (newTitle && newTitle.trim()) {
+                    todo.title = newTitle.trim();
+                    todo.updatedAt = new Date().toISOString();
+                    localStorage.setItem('todos', JSON.stringify(todos));
+                    renderTodos();
+                }
+            }
+        }
+
+        // Show delete confirmation
+        function showDeleteConfirm(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                const overlay = document.createElement('div');
+                overlay.className = 'delete-confirm-overlay';
+                overlay.innerHTML = `
+                    <div class="delete-confirm-modal">
+                        <h3>Xác nhận xóa</h3>
+                        <p>Bạn có chắc chắn muốn xóa công việc "${todo.title}"?</p>
+                        <div class="confirm-actions">
+                            <button onclick="confirmDelete(${id})" class="confirm-delete-button">Xóa</button>
+                            <button onclick="cancelDelete()" class="cancel-delete-button">Hủy</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+            }
+        }
+
+        // Confirm delete
+        function confirmDelete(id) {
+            todos = todos.filter(t => t.id !== id);
+            localStorage.setItem('todos', JSON.stringify(todos));
+            document.body.removeChild(document.querySelector('.delete-confirm-overlay'));
+            renderTodos();
+        }
+
+        // Cancel delete
+        function cancelDelete() {
+            document.body.removeChild(document.querySelector('.delete-confirm-overlay'));
+        }
+
+        // Initialize
+        renderTodos();
+    </script>
+</body>
+</html>

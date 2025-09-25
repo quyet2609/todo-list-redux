@@ -1,0 +1,53 @@
+.todo-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.todo-summary {
+  text-align: center;
+  padding: 15px 0;
+  border-top: 1px solid #e0e0e0;
+}
+
+.todo-summary p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.todo-summary strong {
+  color: #333;
+  font-weight: 600;
+}
+
+.quote {
+  text-align: center;
+  padding: 20px 0;
+  border-top: 1px solid #e0e0e0;
+}
+
+.quote p {
+  margin: 0;
+  color: #999;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.5;
+}
